@@ -35,5 +35,24 @@ jobs:
           key: magpie-6530-v1-${{ matrix.sdk }}-${{ hashFiles('scripts/core.sh','scripts/prepare.sh') }}
       - name: Prepare pinned upstream
         run: bash scripts/prepare.sh
+      - name: Isolate simulator fixtures
+        if: matrix.sdk == 'iphonesimulator'
+        run: |
+          cp Tests/Integration.swift App/Integration.swift
+          cp Tests/fixture.go build/core/iosbridge/production.go
       - name: Compile embedded gateway
         run: bash scripts/core.sh ${{ matrix.sdk }}
+      - name: Build native app and verify
+        run: bash scripts/app.sh ${{ matrix.sdk }}
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.sdk == 'iphonesimulator'
+        with:
+          name: Simulator
+          path: build/proof
+      - uses: actions/upload-artifact@v4
+        if: matrix.sdk == 'iphoneos'
+        with:
+          name: Magpie-unsigned
+          compression-level: 0
+          path: build/*.ipa
+          if-no-files-found: error
