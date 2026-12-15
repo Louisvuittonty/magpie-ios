@@ -1,0 +1,39 @@
+name: Native iOS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [iphoneos, iphonesimulator]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Xcode 27
+        run: |
+          ls -d /Applications/Xcode*.app
+          xcodebuild -version
+          xcrun simctl list devices available
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.8'
+          cache: false
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/Library/Caches/go-build
+            build/core.tar.gz
+          key: magpie-6530-v1-${{ matrix.sdk }}-${{ hashFiles('scripts/core.sh','scripts/prepare.sh') }}
+      - name: Prepare pinned upstream
+        run: bash scripts/prepare.sh
+      - name: Compile embedded gateway
+        run: bash scripts/core.sh ${{ matrix.sdk }}

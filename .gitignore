@@ -1,0 +1,9 @@
+build/
+*.ipa
+*.xcuserstate
+.DS_Store
+DerivedData/
+*.xcodeproj/
+.env
+*.p12
+*.mobileprovision
