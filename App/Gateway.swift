@@ -66,7 +66,9 @@ private actor Kernel {
 
 @MainActor @Observable final class Gateway {
     private let kernel = Kernel()
-    var running = false, busy = false, ready = false
+    var running = false
+    var busy = false
+    var ready = false
     var providers: [Endpoint] = []
     var models: [String] = []
     var recent: [RequestLog] = []

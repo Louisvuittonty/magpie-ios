@@ -155,6 +155,7 @@ func start(n int) string {
 }
 
 func run(c command) (out result) {
+	out.Usage.Bars = []int{}
 	if engine == nil {
 		if err := prepare(c.Dir); err != nil {
 			out.Error = "无法打开本机配置文件，请解锁设备重试。"
